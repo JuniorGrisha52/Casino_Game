@@ -1,0 +1,2374 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>КазиноМаркет</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --bg2: #161b22;
+    --bg3: #21262d;
+    --border: #30363d;
+    --text: #c9d1d9;
+    --text2: #8b949e;
+    --accent: #58a6ff;
+    --rarity-blue: #4d9de0;
+    --rarity-purple: #9b59b6;
+    --rarity-pink: #e91e8c;
+    --rarity-red: #d9283a;
+    --rarity-gold: #f0c040;
+    --win-bar: #1e2a3a;
+    --win-bar-btn: #2d4a6e;
+    --taskbar: #111827;
+    --taskbar-hover: #1f2d40;
+    --shadow: 0 8px 32px rgba(0,0,0,0.5);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: radial-gradient(ellipse at 20% 50%, #0d2137 0%, #050d18 100%);
+    color: var(--text);
+    min-height: 100vh;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  /* ===== DESKTOP ===== */
+  #desktop {
+    width: 100vw;
+    height: 100vh;
+    position: relative;
+    overflow: hidden;
+  }
+  .desktop-icons {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 20px;
+    width: 120px;
+  }
+  .desktop-icon {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 8px;
+    transition: background 0.2s;
+  }
+  .desktop-icon:hover { background: rgba(88,166,255,0.15); }
+  .desktop-icon:active { background: rgba(88,166,255,0.3); }
+  .desktop-icon .icon-img {
+    font-size: 40px;
+    line-height: 1;
+  }
+  .desktop-icon .icon-label {
+    font-size: 12px;
+    text-align: center;
+    color: #fff;
+    text-shadow: 1px 1px 3px #000;
+  }
+
+  /* Balance */
+  #balance-display {
+    position: fixed;
+    top: 12px;
+    right: 16px;
+    background: rgba(30,42,58,0.95);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 8px 18px;
+    font-size: 18px;
+    font-weight: 700;
+    color: #f0c040;
+    z-index: 9999;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    backdrop-filter: blur(10px);
+    transition: all 0.3s;
+  }
+  #balance-display .bal-icon { font-size: 20px; }
+
+  /* ===== WINDOW ===== */
+  .window {
+    position: fixed;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    min-width: 600px;
+    min-height: 400px;
+    z-index: 1000;
+    overflow: hidden;
+    animation: winOpen 0.25s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  @keyframes winOpen {
+    from { transform: scale(0.85); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .window.closing {
+    animation: winClose 0.2s ease-in forwards;
+  }
+  @keyframes winClose {
+    to { transform: scale(0.85); opacity: 0; }
+  }
+  .window-bar {
+    background: var(--win-bar);
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: move;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .window-bar .win-title {
+    flex: 1;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .win-btn {
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: filter 0.2s;
+  }
+  .win-btn:hover { filter: brightness(1.4); }
+  .win-close { background: #ff5f57; }
+  .win-min { background: #febc2e; }
+  .win-max { background: #28c840; }
+  .window-content {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 0;
+  }
+  .window-content::-webkit-scrollbar { width: 6px; }
+  .window-content::-webkit-scrollbar-track { background: transparent; }
+  .window-content::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* ===== TASKBAR ===== */
+  #taskbar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 48px;
+    background: rgba(17,24,39,0.95);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    gap: 6px;
+    z-index: 9998;
+  }
+  .taskbar-item {
+    padding: 6px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--text2);
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .taskbar-item:hover { background: var(--taskbar-hover); color: var(--text); }
+  .taskbar-item.active { background: rgba(88,166,255,0.2); color: var(--accent); }
+  #taskbar-clock {
+    margin-left: auto;
+    font-size: 13px;
+    color: var(--text2);
+    padding: 0 12px;
+  }
+
+  /* START BUTTON */
+  #start-btn {
+    background: linear-gradient(135deg, #1a3a5c, #0d2137);
+    border: 1px solid #2d5a8e;
+    border-radius: 8px;
+    padding: 6px 14px;
+    cursor: pointer;
+    color: #58a6ff;
+    font-weight: 700;
+    font-size: 14px;
+    transition: all 0.2s;
+  }
+  #start-btn:hover { background: linear-gradient(135deg, #2d5a8e, #1a3a5c); }
+
+  /* ===== SHOP ===== */
+  .shop-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 16px;
+    padding: 20px;
+  }
+  .shop-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+  }
+  .shop-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 32px rgba(0,0,0,0.4);
+  }
+  .shop-card img {
+    width: 100%;
+    height: 130px;
+    object-fit: cover;
+    display: block;
+  }
+  .shop-card-body { padding: 10px 12px 12px; }
+  .shop-card-name { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .shop-card-rarity {
+    font-size: 11px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .shop-card-price {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .shop-price-val { font-size: 15px; font-weight: 700; color: #f0c040; }
+  .buy-btn {
+    background: linear-gradient(135deg, #2d5a8e, #1a3a5c);
+    border: 1px solid #3a7abf;
+    border-radius: 6px;
+    color: #fff;
+    font-size: 12px;
+    padding: 4px 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .buy-btn:hover { background: linear-gradient(135deg, #3a7abf, #2d5a8e); }
+
+  /* Rarity colors */
+  .r-blue { color: var(--rarity-blue); }
+  .r-purple { color: var(--rarity-purple); }
+  .r-pink { color: var(--rarity-pink); }
+  .r-red { color: var(--rarity-red); }
+  .r-gold { color: var(--rarity-gold); }
+
+  .rarity-border-blue { border-color: var(--rarity-blue) !important; }
+  .rarity-border-purple { border-color: var(--rarity-purple) !important; }
+  .rarity-border-pink { border-color: var(--rarity-pink) !important; }
+  .rarity-border-red { border-color: var(--rarity-red) !important; }
+  .rarity-border-gold { border-color: var(--rarity-gold) !important; }
+
+  /* Boost Easter egg */
+  .case-item-card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg3);
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 10px;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .case-item-card:hover { transform: scale(1.05); }
+  .case-item-card.boosted {
+    animation: boostPulse 1.1s ease-in-out infinite;
+  }
+  @keyframes boostPulse {
+    0%, 100% { box-shadow: 0 0 8px 2px var(--boost-glow); }
+    50%       { box-shadow: 0 0 26px 10px var(--boost-glow); }
+  }
+  .boost-badge {
+    position: absolute;
+    top: -7px; right: -7px;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: #f0c040;
+    border: 2px solid var(--bg2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 9px;
+    font-weight: 700;
+    cursor: pointer;
+    z-index: 5;
+    box-shadow: 0 0 6px rgba(240,192,64,0.9);
+    color: #111;
+  }
+
+  /* ===== CASINO ===== */
+  .casino-content { padding: 20px; }
+  .case-select-row {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 24px;
+    justify-content: center;
+  }
+  .case-card {
+    background: var(--bg3);
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 16px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    flex: 1;
+    max-width: 200px;
+  }
+  .case-card:hover { border-color: var(--accent); transform: translateY(-4px); }
+  .case-card.selected { border-color: var(--accent); background: rgba(88,166,255,0.1); }
+  .case-card img { width: 90px; height: 90px; object-fit: contain; margin-bottom: 10px; }
+  .case-card-name { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+  .case-card-price { font-size: 13px; color: #f0c040; font-weight: 600; }
+
+  .open-btn-row { text-align: center; margin-bottom: 24px; }
+  .open-case-btn {
+    background: linear-gradient(135deg, #d4a017, #f0c040);
+    border: none;
+    border-radius: 10px;
+    padding: 12px 40px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #0d1117;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 4px 16px rgba(240,192,64,0.4);
+  }
+  .open-case-btn:hover { transform: scale(1.05); box-shadow: 0 6px 24px rgba(240,192,64,0.6); }
+  .open-case-btn:active { transform: scale(0.97); }
+
+  /* Roulette */
+  #roulette-container {
+    position: relative;
+    overflow: hidden;
+    border-radius: 12px;
+    border: 2px solid var(--border);
+    margin: 0 20px 20px;
+    height: 120px;
+    display: none;
+  }
+  #roulette-container.visible { display: block; }
+  .roulette-track {
+    display: flex;
+    gap: 6px;
+    padding: 10px;
+    transition: transform 6s cubic-bezier(0.12, 0.8, 0.3, 1);
+    will-change: transform;
+    height: 100%;
+    align-items: center;
+  }
+  .roulette-item {
+    flex-shrink: 0;
+    width: 96px;
+    height: 96px;
+    border-radius: 10px;
+    border: 2px solid transparent;
+    overflow: hidden;
+    background: var(--bg3);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 600;
+    transition: border-color 0.3s;
+  }
+  .roulette-item img { width: 70px; height: 70px; object-fit: contain; }
+  .roulette-pointer {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 3px;
+    background: #f0c040;
+    z-index: 10;
+    pointer-events: none;
+  }
+  .roulette-pointer::before,
+  .roulette-pointer::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    border-left: 8px solid transparent;
+    border-right: 8px solid transparent;
+  }
+  .roulette-pointer::before { top: 0; border-top: 12px solid #f0c040; }
+  .roulette-pointer::after { bottom: 0; border-bottom: 12px solid #f0c040; }
+  .roulette-fade-left, .roulette-fade-right {
+    position: absolute;
+    top: 0; bottom: 0;
+    width: 80px;
+    pointer-events: none;
+    z-index: 5;
+  }
+  .roulette-fade-left { left: 0; background: linear-gradient(to right, var(--bg2), transparent); }
+  .roulette-fade-right { right: 0; background: linear-gradient(to left, var(--bg2), transparent); }
+
+  /* Win overlay */
+  #win-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    z-index: 99999;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+  #win-overlay.visible { display: flex; }
+  .win-card {
+    background: var(--bg2);
+    border-radius: 20px;
+    padding: 40px 60px;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.7);
+    animation: winPop 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    border: 2px solid var(--border);
+    max-width: 400px;
+  }
+  @keyframes winPop {
+    from { transform: scale(0.5); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .win-card img { width: 160px; height: 160px; object-fit: contain; margin-bottom: 16px; }
+  .win-card h2 { font-size: 22px; margin-bottom: 8px; }
+  .win-card .win-rarity { font-size: 14px; font-weight: 700; text-transform: uppercase; margin-bottom: 12px; }
+  .win-card .win-value { font-size: 20px; color: #f0c040; font-weight: 700; margin-bottom: 20px; }
+  .win-actions { display: flex; gap: 12px; justify-content: center; }
+  .win-action-btn {
+    padding: 10px 22px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg3);
+    color: var(--text);
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+  .win-action-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .win-action-btn.sell { background: #c0392b; border-color: #e74c3c; color: #fff; }
+  .win-action-btn.sell:hover { background: #e74c3c; }
+
+  /* ===== INVENTORY ===== */
+  .inv-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 12px;
+    padding: 20px;
+  }
+  .inv-item {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    position: relative;
+  }
+  .inv-item:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.4); }
+  .inv-item img { width: 100%; height: 100px; object-fit: cover; display: block; }
+  .inv-item-info { padding: 8px; }
+  .inv-item-name { font-size: 12px; font-weight: 600; }
+  .inv-item-rarity { font-size: 10px; font-weight: 700; text-transform: uppercase; }
+  .inv-item-val { font-size: 12px; color: #f0c040; }
+  .inv-empty {
+    grid-column: 1/-1;
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text2);
+    font-size: 16px;
+  }
+
+  /* ===== AUCTION ===== */
+  .auction-content { padding: 20px; }
+  .auction-tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 20px;
+    background: var(--bg3);
+    border-radius: 10px;
+    padding: 4px;
+    width: fit-content;
+  }
+  .auction-tab {
+    padding: 8px 20px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.2s;
+    color: var(--text2);
+  }
+  .auction-tab.active { background: var(--accent); color: #fff; }
+  .auction-list { display: flex; flex-direction: column; gap: 12px; }
+  .auction-item-row {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .auction-item-row:hover { border-color: var(--accent); transform: translateX(4px); }
+  .auction-item-row img { width: 60px; height: 60px; object-fit: contain; border-radius: 8px; background: var(--bg2); }
+  .auction-item-info { flex: 1; }
+  .auction-item-info .name { font-size: 14px; font-weight: 700; }
+  .auction-item-info .rarity { font-size: 11px; font-weight: 600; text-transform: uppercase; }
+  .auction-item-info .seller { font-size: 12px; color: var(--text2); margin-top: 2px; }
+  .auction-price { text-align: right; }
+  .auction-price .price { font-size: 16px; font-weight: 700; color: #f0c040; }
+  .auction-price .time { font-size: 11px; color: var(--text2); }
+  .list-btn {
+    background: linear-gradient(135deg, #1a5c3a, #0d4428);
+    border: 1px solid #28a86e;
+    border-radius: 8px;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 18px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 16px;
+  }
+  .list-btn:hover { background: linear-gradient(135deg, #28a86e, #1a5c3a); }
+
+  /* Auction item detail */
+  #auction-detail {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    z-index: 99998;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+  #auction-detail.visible { display: flex; }
+  .auction-detail-card {
+    background: var(--bg2);
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    width: 780px;
+    max-width: 95vw;
+    max-height: 90vh;
+    display: flex;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+    animation: winPop 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .auction-detail-left {
+    width: 300px;
+    flex-shrink: 0;
+    background: var(--bg3);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    border-right: 1px solid var(--border);
+  }
+  .auction-detail-left img { width: 180px; height: 180px; object-fit: contain; }
+  .auction-detail-right { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  .auction-detail-top { padding: 20px; border-bottom: 1px solid var(--border); }
+  .auction-price-edit { display: flex; gap: 8px; align-items: center; margin-top: 12px; }
+  .auction-price-edit input {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 700;
+    padding: 6px 12px;
+    width: 140px;
+  }
+  .auction-price-edit input:focus { outline: none; border-color: var(--accent); }
+  .chat-area { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+  .chat-area::-webkit-scrollbar { width: 5px; }
+  .chat-area::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  .chat-msg {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    animation: msgIn 0.3s ease;
+  }
+  @keyframes msgIn {
+    from { transform: translateY(8px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .chat-msg.player { flex-direction: row-reverse; }
+  .chat-avatar {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+    background: var(--bg3);
+  }
+  .chat-bubble {
+    background: var(--bg3);
+    border-radius: 12px;
+    padding: 8px 12px;
+    font-size: 13px;
+    max-width: 240px;
+  }
+  .chat-msg.player .chat-bubble { background: rgba(88,166,255,0.2); border: 1px solid rgba(88,166,255,0.3); }
+  .chat-author { font-size: 11px; color: var(--text2); margin-bottom: 2px; font-weight: 600; }
+  .chat-input-row {
+    padding: 12px 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 8px;
+  }
+  .chat-input {
+    flex: 1;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 13px;
+    padding: 8px 12px;
+  }
+  .chat-input:focus { outline: none; border-color: var(--accent); }
+  .chat-send-btn {
+    background: var(--accent);
+    border: none;
+    border-radius: 8px;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 16px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .chat-send-btn:hover { background: #3a8fe8; }
+
+  /* ===== SETTINGS ===== */
+  .settings-content { padding: 24px; }
+  .settings-section { margin-bottom: 28px; }
+  .settings-section h3 { font-size: 16px; font-weight: 700; margin-bottom: 14px; color: var(--accent); }
+  .currency-options { display: flex; flex-wrap: wrap; gap: 10px; }
+  .currency-btn {
+    background: var(--bg3);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 20px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    transition: all 0.2s;
+  }
+  .currency-btn:hover { border-color: var(--accent); }
+  .currency-btn.active { border-color: var(--accent); background: rgba(88,166,255,0.15); color: var(--accent); }
+
+  /* ===== Notifications ===== */
+  #notif-container {
+    position: fixed;
+    bottom: 60px;
+    right: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 99998;
+    pointer-events: none;
+  }
+  .notif {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 18px;
+    font-size: 13px;
+    color: var(--text);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+    animation: notifIn 0.3s ease;
+    pointer-events: all;
+    max-width: 280px;
+  }
+  .notif.success { border-color: #28a86e; }
+  .notif.error { border-color: #e74c3c; }
+  @keyframes notifIn {
+    from { transform: translateX(120%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+  @keyframes notifOut {
+    to { transform: translateX(120%); opacity: 0; }
+  }
+  .notif.hide { animation: notifOut 0.3s ease forwards; }
+
+  /* modal for listing item on auction */
+  #list-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    z-index: 99997;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+  #list-modal.visible { display: flex; }
+  .list-modal-card {
+    background: var(--bg2);
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    padding: 28px;
+    width: 420px;
+    max-width: 95vw;
+    animation: winPop 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .list-modal-card h2 { font-size: 18px; margin-bottom: 16px; }
+  .list-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 16px; max-height: 220px; overflow-y: auto; }
+  .list-inv-item {
+    background: var(--bg3);
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    overflow: hidden;
+    text-align: center;
+    padding: 8px;
+  }
+  .list-inv-item.selected { border-color: var(--accent); background: rgba(88,166,255,0.1); }
+  .list-inv-item:hover { border-color: var(--text2); }
+  .list-inv-item img { width: 60px; height: 60px; object-fit: contain; }
+  .list-inv-item .lii-name { font-size: 11px; font-weight: 600; margin-top: 4px; }
+  .price-input-row { display: flex; gap: 10px; align-items: center; margin-bottom: 16px; }
+  .price-input-row label { font-size: 13px; color: var(--text2); white-space: nowrap; }
+  .price-input-row input {
+    flex: 1;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: #f0c040;
+    font-size: 15px;
+    font-weight: 700;
+    padding: 8px 12px;
+  }
+  .price-input-row input:focus { outline: none; border-color: var(--accent); }
+  .list-modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+
+  /* shop filter bar */
+  .shop-filters {
+    display: flex;
+    gap: 8px;
+    padding: 14px 20px 0;
+    flex-wrap: wrap;
+  }
+  .filter-btn {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--text2);
+    transition: all 0.2s;
+  }
+  .filter-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .filter-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  /* confetti */
+  .confetti-piece {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    top: 50%;
+    left: 50%;
+    pointer-events: none;
+    animation: confettiFall 1.5s ease-out forwards;
+    z-index: 999999;
+  }
+  @keyframes confettiFall {
+    0% { transform: translate(0,0) rotate(0deg); opacity: 1; }
+    100% { transform: translate(var(--tx), var(--ty)) rotate(720deg); opacity: 0; }
+  }
+
+  /* ===== Icon redesign ===== */
+  .icon-img-wrap {
+    width: 58px; height: 58px;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .desktop-icon:hover .icon-img-wrap {
+    transform: scale(1.1);
+    box-shadow: 0 8px 28px rgba(0,0,0,0.6);
+  }
+  .desktop-icon:active .icon-img-wrap { transform: scale(0.95); }
+
+  /* ===== MARKET ===== */
+  .market-content { padding: 20px; }
+  .market-tabs {
+    display: flex; gap: 4px; margin-bottom: 20px;
+    background: var(--bg3); border-radius: 10px; padding: 4px; width: fit-content;
+  }
+  .market-tab {
+    padding: 8px 20px; border-radius: 7px; cursor: pointer;
+    font-size: 13px; font-weight: 600; transition: all 0.2s; color: var(--text2);
+  }
+  .market-tab.active { background: #2d72ba; color: #fff; }
+  .market-sell-grid {
+    display: grid; grid-template-columns: repeat(auto-fill,minmax(140px,1fr));
+    gap: 12px; margin-bottom: 16px; max-height: 260px; overflow-y: auto;
+  }
+  .market-inv-item {
+    background: var(--bg3); border: 2px solid var(--border);
+    border-radius: 10px; cursor: pointer; transition: all 0.2s;
+    overflow: hidden; text-align: center; padding: 10px;
+  }
+  .market-inv-item.selected { border-color: #2d72ba; background: rgba(45,114,186,0.15); }
+  .market-inv-item:hover { border-color: var(--text2); }
+  .market-inv-item img { width: 70px; height: 70px; object-fit: contain; }
+  .market-inv-item .mii-name { font-size: 12px; font-weight: 600; margin-top: 4px; }
+  .market-inv-item .mii-price { font-size: 11px; color: #f0c040; margin-top: 2px; }
+  .market-price-row { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; }
+  .market-price-row label { font-size: 13px; color: var(--text2); white-space: nowrap; }
+  .market-price-row input {
+    flex: 1; background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 8px; color: #f0c040; font-size: 15px; font-weight: 700; padding: 8px 12px;
+  }
+  .market-price-row input:focus { outline: none; border-color: #2d72ba; }
+  .market-max-hint { font-size: 12px; color: var(--text2); margin-bottom: 14px; }
+  .market-listing-row {
+    background: var(--bg3); border: 1px solid var(--border); border-radius: 12px;
+    padding: 12px 16px; display: flex; align-items: center; gap: 14px;
+  }
+  .market-listing-row img { width: 54px; height: 54px; object-fit: contain; border-radius: 8px; background: var(--bg2); }
+  .market-listing-info { flex: 1; }
+  .market-listing-info .name { font-size: 14px; font-weight: 700; }
+  .market-listing-info .rarity { font-size: 11px; font-weight: 600; text-transform: uppercase; }
+  .market-sell-btn {
+    background: linear-gradient(135deg,#1a3a6b,#2d72ba);
+    border: 1px solid #3a8fe8; border-radius: 8px; color: #fff;
+    font-size: 13px; font-weight: 600; padding: 8px 18px; cursor: pointer; transition: all 0.2s;
+  }
+  .market-sell-btn:hover { background: linear-gradient(135deg,#2d72ba,#1a3a6b); }
+
+  /* ===== SHOP TABS ===== */
+  .shop-tab-bar { display: flex; gap: 6px; padding: 14px 20px 0; }
+  .shop-tab {
+    padding: 8px 20px; border-radius: 7px; cursor: pointer;
+    font-size: 13px; font-weight: 600; transition: all 0.2s; color: var(--text2);
+    background: var(--bg3); border: 1px solid var(--border);
+  }
+  .shop-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .shop-sell-content { padding: 20px; }
+</style>
+</head>
+<body>
+<div id="desktop">
+  <div class="desktop-icons">
+    <div class="desktop-icon" onclick="openWindow('shop')">
+      <div class="icon-img-wrap" style="background:linear-gradient(135deg,#1a6b3c,#2dba6e);">🛒</div>
+      <span class="icon-label">Магазин</span>
+    </div>
+    <div class="desktop-icon" onclick="openWindow('casino')">
+      <div class="icon-img-wrap" style="background:linear-gradient(135deg,#8b1a1a,#d42b2b);">🎰</div>
+      <span class="icon-label">Казино</span>
+    </div>
+    <div class="desktop-icon" onclick="openWindow('auction')">
+      <div class="icon-img-wrap" style="background:linear-gradient(135deg,#5a3e00,#c47d00);">🔨</div>
+      <span class="icon-label">Аукцион</span>
+    </div>
+    <div class="desktop-icon" onclick="openWindow('market')">
+      <div class="icon-img-wrap" style="background:linear-gradient(135deg,#1a3a6b,#2d72ba);">📊</div>
+      <span class="icon-label">Рынок</span>
+    </div>
+    <div class="desktop-icon" onclick="openWindow('inventory')">
+      <div class="icon-img-wrap" style="background:linear-gradient(135deg,#4a1a6b,#8b2dba);">🎒</div>
+      <span class="icon-label">Инвентарь</span>
+    </div>
+    <div class="desktop-icon" onclick="openWindow('settings')">
+      <div class="icon-img-wrap" style="background:linear-gradient(135deg,#2a3a4a,#4a6a8a);">⚙️</div>
+      <span class="icon-label">Настройки</span>
+    </div>
+  </div>
+</div>
+
+<!-- Balance -->
+<div id="balance-display">
+  <span class="bal-icon">💰</span>
+  <span id="balance-val">10,000</span>
+  <span id="currency-sym">₽</span>
+</div>
+
+<!-- Taskbar -->
+<div id="taskbar">
+  <button id="start-btn" onclick="toggleStartMenu()">⊞ Меню</button>
+  <div id="taskbar-items"></div>
+  <div id="taskbar-clock"></div>
+</div>
+
+<!-- Notification container -->
+<div id="notif-container"></div>
+
+<!-- Win overlay -->
+<div id="win-overlay">
+  <div class="win-card" id="win-card-inner">
+    <img id="win-img" src="" alt="">
+    <div class="win-rarity" id="win-rarity"></div>
+    <h2 id="win-name"></h2>
+    <div class="win-value" id="win-val"></div>
+    <div class="win-actions">
+      <button class="win-action-btn" onclick="keepWonItem()">Забрать</button>
+      <button class="win-action-btn sell" onclick="sellWonItem()">Продать</button>
+    </div>
+  </div>
+</div>
+
+<!-- Auction detail -->
+<div id="auction-detail">
+  <div class="auction-detail-card">
+    <div class="auction-detail-left">
+      <img id="ad-img" src="" alt="">
+      <div id="ad-name" style="font-size:18px;font-weight:700;text-align:center;"></div>
+      <div id="ad-rarity" style="font-size:13px;font-weight:700;text-transform:uppercase;"></div>
+      <div style="font-size:12px;color:var(--text2);" id="ad-status"></div>
+      <div class="auction-price-edit" id="ad-price-edit" style="display:none;">
+        <span style="color:var(--text2);font-size:13px;">Цена:</span>
+        <input type="number" id="ad-price-input">
+        <button class="win-action-btn" onclick="updateAuctionPrice()" style="padding:6px 12px;font-size:13px;">✓</button>
+      </div>
+      <button class="win-action-btn sell" onclick="removeFromAuction()" id="ad-remove-btn" style="display:none;">Снять с аукциона</button>
+      <button class="win-action-btn" onclick="closeAuctionDetail()" style="margin-top:auto;">Закрыть</button>
+    </div>
+    <div class="auction-detail-right">
+      <div class="auction-detail-top">
+        <div style="font-size:13px;color:var(--text2);">Чат с покупателями</div>
+        <div id="ad-time" style="font-size:13px;margin-top:4px;color:#f0c040;"></div>
+      </div>
+      <div class="chat-area" id="chat-area"></div>
+      <div class="chat-input-row">
+        <input class="chat-input" id="chat-input" placeholder="Ответить покупателю...">
+        <button class="chat-send-btn" onclick="sendChatMsg()">Отправить</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- List Item Modal -->
+<div id="list-modal">
+  <div class="list-modal-card">
+    <h2>Выставить на аукцион</h2>
+    <div class="list-grid" id="list-grid"></div>
+    <div class="price-input-row">
+      <label>Цена:</label>
+      <input type="number" id="list-price-input" placeholder="Введите цену">
+    </div>
+    <div class="list-modal-actions">
+      <button class="win-action-btn" onclick="closeListModal()">Отмена</button>
+      <button class="win-action-btn" style="background:linear-gradient(135deg,#1a5c3a,#0d4428);border-color:#28a86e;" onclick="confirmListItem()">Выставить</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ======================= DATA =======================
+const CURRENCIES = {
+  '₽': { symbol: '₽', rate: 1 },
+  '$': { symbol: '$', rate: 0.011 },
+  '€': { symbol: '€', rate: 0.01 },
+  '₸': { symbol: '₸', rate: 5.1 },
+};
+
+let state = {
+  balance: 10000,
+  currency: '₽',
+  inventory: [],
+  auction: [],
+  market: [],
+  nextId: 1,
+};
+
+// Load from localStorage
+try {
+  const saved = localStorage.getItem('kazGame');
+  if (saved) state = JSON.parse(saved);
+} catch(e) {}
+if (!state.market) state.market = [];
+
+function save() {
+  localStorage.setItem('kazGame', JSON.stringify(state));
+}
+
+// Items definition
+// rarity: blue, purple, pink, red, gold
+const ITEMS = {
+  // Case 1 - Fruits
+  carrot:    { id:'carrot',    name:'Морковь',    img:'1кейс/DxatbOmnq25mAwFQpfCg.jpg',    rarity:'blue',   price:40,    case:1 },
+  potato:    { id:'potato',    name:'Картошка',   img:'1кейс/images (1).jpg',               rarity:'blue',   price:60,    case:1 },
+  cabbage:   { id:'cabbage',   name:'Капуста',    img:'1кейс/images (2).jpg',               rarity:'blue',   price:90,    case:1 },
+  pear:      { id:'pear',      name:'Груша',      img:'1кейс/pngtree-fresh-green-pear-with-a-natural-stem-png-image_15315534.png', rarity:'blue', price:50, case:1 },
+  grapes:    { id:'grapes',    name:'Виноград',   img:'1кейс/Table_grapes_on_white.jpg',    rarity:'purple', price:120,    case:1 },
+  apple:     { id:'apple',     name:'Яблоко',     img:'1кейс/images.jpg',                   rarity:'purple', price:150,    case:1 },
+  watermelon:{ id:'watermelon',name:'Арбуз',      img:'1кейс/images (3).jpg',               rarity:'pink',   price:500,    case:1 },
+  pumpkin:   { id:'pumpkin',   name:'Тыква',      img:'1кейс/images (4).jpg',               rarity:'red',    price:750,   case:1 },
+  // Case 2 - Items
+  mouse:     { id:'mouse',     name:'Мышь Bloody',     img:'2 кейс/a4tech-j90s-bloody-black-usb.jpg',  rarity:'blue',   price:500,    case:2 },
+  yandex:    { id:'yandex',    name:'Яндекс Станция Мини', img:'2 кейс/yandex-station-mini-onyx-black-1-1000x1000.jpg', rarity:'blue', price:750, case:2 },
+  chair:     { id:'chair',     name:'Стул',        img:'2 кейс/3065056f12adfb20b450c68dba228c68.jpg',  rarity:'purple', price:1000,    case:2 },
+  guitar:    { id:'guitar',    name:'Гитара',      img:'2 кейс/Guitar_1.jpg',               rarity:'purple', price:1750,   case:2 },
+  keyboard:  { id:'keyboard',  name:'Клавиатура RGB', img:'2 кейс/3891894834a45190c7dfcee60a598073.png', rarity:'purple', price:2500, case:2 },
+  table:     { id:'table',     name:'Стол',        img:'2 кейс/images (5).jpg',             rarity:'pink',   price:3000,   case:2 },
+  airpods:   { id:'airpods',   name:'AirPods Max', img:'2 кейс/jnymbax8o477ly0sv5iuutsfasogffzt.jpg',  rarity:'pink',   price:5000,   case:2 },
+  ps5ctrl:   { id:'ps5ctrl',   name:'Геймпад PS5', img:'2 кейс/32971bbcca7a23c7656c9fad55e89b98b444f3b9e58602ed37f2e6fb5bcabcd5.jpg', rarity:'red', price:8000, case:2 },
+  piano:     { id:'piano',     name:'Пианино',     img:'2 кейс/Ritmuller-RA-1.jpg',         rarity:'red',    price:10000,   case:2 },
+  // Case 3 - Top
+  lada:      { id:'lada',      name:'Лада 2107',   img:'3кейс/images (6).jpg',              rarity:'blue',   price:15000,  case:3 },
+  mustang:   { id:'mustang',   name:'Ford Mustang',img:'3кейс/1643705354_1-hdpic-club-p-mashini-na-belom-fone-2.png', rarity:'purple', price:50000, case:3 },
+  gaming_pc: { id:'gaming_pc', name:'Gaming PC',   img:'3кейс/f33e3cc9d5c04a191859a72939693349.png', rarity:'purple', price:90000, case:3 },
+  tv:        { id:'tv',        name:'Телевизор',   img:'3кейс/6.webp',                      rarity:'pink',   price:120000, case:3 },
+  ps5:       { id:'ps5',       name:'PlayStation 5', img:'3кейс/ps5-product-thumbnail-01-en-14sep21.webp', rarity:'pink', price:150000, case:3 },
+  yacht:     { id:'yacht',     name:'Яхта',        img:'3кейс/423567-1000x680-7db.jpg',     rarity:'red',    price:800000, case:3 },
+  airplane:  { id:'airplane',  name:'Самолёт',     img:'3кейс/Surf-Air.jpg',                rarity:'red',    price:1500000, case:3 },
+  mansion:   { id:'mansion',   name:'Особняк',     img:'3кейс/images (7).jpg',              rarity:'gold',   price:5000000, case:3 },
+  // Car кейс
+  car_jiguli:  { id:'car_jiguli',  name:'бамбл би',           img:'car кейс/images.jpg',                                        rarity:'blue',   price:8000,     case:4 },
+  car_vaz:     { id:'car_vaz',     name:'ВАЗ 2114',          img:'car кейс/Без названия.jpg',                      rarity:'blue',   price:15000,    case:4 },
+  car_civic:   { id:'car_civic',   name:'ящик с хондой',    img:'car кейс/c104.png',                               rarity:'purple', price:60000,    case:4 },
+  car_camry:   { id:'car_camry',   name:'мерс баклажан',   img:'car кейс/images (1).jpg',                       rarity:'purple', price:85000,    case:4 },
+  car_bmw:     { id:'car_bmw',     name:'Эксклюзивное говно которое нифига не ездит',         img:'car кейс/images (2).jpg',                       rarity:'pink',   price:250000,   case:4 },
+  car_audi:    { id:'car_audi',    name:':жигуль из детства сталина',        img:'car кейс/images (3).jpg',                       rarity:'pink',   price:500000,   case:4 },
+  car_ferrari: { id:'car_ferrari', name:'Гелик',    img:'car кейс/578d74da1e8411560090740d.png',          rarity:'red',    price:1500000,  case:4 },
+  car_bugatti: { id:'car_bugatti', name:'ферари поко чоко ультра мега рекс ко мне', img:'car кейс/pngtree-super-car-png-image_13245681.png', rarity:'red',  price:4000000,  case:4 },
+  car_rolls:   { id:'car_rolls',   name:'тесла на дизиле', img:'car кейс/Без названия (1).jpg',        rarity:'gold',   price:10000000, case:4 },
+  // House кейс
+  house_dacha:     { id:'house_dacha',     name:'особняк Путина',              img:'house кейс/images.jpg',          rarity:'gold',   price:10000000,    case:5 },
+  house_studio:    { id:'house_studio',    name:'дача',   img:'house кейс/images (1).jpg',      rarity:'blue',   price:100000,   case:5 },
+  house_2k:        { id:'house_2k',        name:'дом Ивана Золо',            img:'house кейс/Без названия.jpg',    rarity:'purple', price:280000,   case:5 },
+  house_3k:        { id:'house_3k',        name:'дом проститутки в прайме',             img:'house кейс/images (2).jpg',      rarity:'purple', price:600000,   case:5 },
+  house_penthouse: { id:'house_penthouse', name:'просто дорогой говнодом',          img:'house кейс/images (3).jpg',      rarity:'pink',   price:2000000,  case:5 },
+  house_villa:     { id:'house_villa',     name:'трёшка',      img:'house кейс/unnamed.jpg',         rarity:'red',    price:7000000,  case:5 },
+  house_palace:    { id:'house_palace',    name:'Загородный дворец', img:'house кейс/house.jpg',          rarity:'gold',   price:25000000, case:5 },
+};
+
+const CASES = {
+  1: { name:'Фруктовый кейс', price:100,  icon:'3кейс/case_a393a4a7.png', items: ['carrot','potato','cabbage','pear','grapes','apple','watermelon','pumpkin'] },
+  2: { name:'Технокейс',      price:2000, icon:'2 кейс/crate_community_32.png', items: ['mouse','yandex','chair','guitar','keyboard','table','airpods','ps5ctrl','piano'] },
+  3: { name:'Элитный кейс',   price:50000,  icon:'1кейс/Clutch Case.webp',                                items: ['lada','mustang','gaming_pc','tv','ps5','yacht','airplane','mansion'] },
+  4: { name:'Авто кейс',       price:100000,  icon:'car кейс/pngtree-super-car-png-image_13245681.png',      items: ['car_jiguli','car_vaz','car_civic','car_camry','car_bmw','car_audi','car_ferrari','car_bugatti','car_rolls'] },
+  5: { name:'Хаус кейс',       price:200000,  icon:'house кейс/house.jpg',                                  items: ['house_dacha','house_studio','house_2k','house_3k','house_penthouse','house_villa','house_palace'] },
+};
+
+// CS2-like drop chances per rarity
+const RARITY_CHANCES = {
+  blue:   0.55,
+  purple: 0.28,
+  pink:   0.11,
+  red:    0.038,
+  gold:   0.022,
+};
+
+const RARITY_NAMES = { blue:'Обычный', purple:'Редкий', pink:'Засекреченный', red:'Тайный', gold:'⭐ Особый' };
+const RARITY_CLASS = { blue:'r-blue', purple:'r-purple', pink:'r-pink', red:'r-red', gold:'r-gold' };
+const RARITY_BORDER = { blue:'rarity-border-blue', purple:'rarity-border-purple', pink:'rarity-border-pink', red:'rarity-border-red', gold:'rarity-border-gold' };
+const RARITY_GLOW  = { blue:'#4d9de0', purple:'#7b5fc7', pink:'#e91e8c', red:'#d9283a', gold:'#f0c040' };
+
+function rollRarity(caseItems) {
+  // Group items by rarity
+  const available = {};
+  caseItems.forEach(id => {
+    const it = ITEMS[id];
+    if (!available[it.rarity]) available[it.rarity] = [];
+    available[it.rarity].push(it);
+  });
+  const r = Math.random();
+  let cumulative = 0;
+  const order = ['gold','red','pink','purple','blue'];
+  for (const rarity of order) {
+    cumulative += (RARITY_CHANCES[rarity] || 0);
+    if (r <= cumulative && available[rarity] && available[rarity].length > 0) {
+      const pool = available[rarity];
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+  }
+  // fallback to blue
+  const pool = available.blue || Object.values(ITEMS).filter(i => caseItems.includes(i.id));
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+// ======================= WINDOWS =======================
+let windows = {};
+let zBase = 1000;
+let activeDetail = null;
+
+function openWindow(type) {
+  if (windows[type]) {
+    const w = windows[type];
+    w.style.display = 'flex';
+    w.style.zIndex = ++zBase;
+    updateTaskbar();
+    return;
+  }
+  const w = document.createElement('div');
+  w.className = 'window';
+  w.id = 'win-' + type;
+  w.style.cssText = `width:${getWinWidth(type)}px;height:${getWinHeight(type)}px;left:${80 + Object.keys(windows).length*30}px;top:${60 + Object.keys(windows).length*20}px;z-index:${++zBase};`;
+
+  const titles = { shop:'🛒 Магазин', casino:'🎰 Казино', auction:'🔨 Аукцион', market:'📊 Рынок', inventory:'🎒 Инвентарь', settings:'⚙️ Настройки' };
+  w.innerHTML = `
+    <div class="window-bar" onmousedown="startDrag(event,'${type}')">
+      <button class="win-btn win-close" onclick="closeWindow('${type}')"></button>
+      <button class="win-btn win-min" onclick="minimizeWindow('${type}')"></button>
+      <button class="win-btn win-max" onclick="maximizeWindow('${type}')"></button>
+      <span class="win-title">${titles[type]}</span>
+    </div>
+    <div class="window-content" id="wc-${type}">${renderWindowContent(type)}</div>
+  `;
+  document.getElementById('desktop').appendChild(w);
+  windows[type] = w;
+  makeDraggable(type);
+  updateTaskbar();
+}
+
+function getWinWidth(t) { return t==='casino'?720:t==='auction'?800:t==='market'?740:680; }
+function getWinHeight(t) { return t==='casino'?580:520; }
+
+function closeWindow(type) {
+  const w = windows[type];
+  if (!w) return;
+  w.classList.add('closing');
+  setTimeout(() => {
+    w.remove();
+    delete windows[type];
+    updateTaskbar();
+  }, 200);
+}
+
+function minimizeWindow(type) {
+  if (windows[type]) windows[type].style.display = 'none';
+  updateTaskbar();
+}
+
+function maximizeWindow(type) {
+  const w = windows[type];
+  if (!w) return;
+  if (w.dataset.maximized === '1') {
+    w.style.left = w.dataset.ox || '80px';
+    w.style.top = w.dataset.oy || '60px';
+    w.style.width = w.dataset.ow || getWinWidth(type)+'px';
+    w.style.height = w.dataset.oh || getWinHeight(type)+'px';
+    w.dataset.maximized = '0';
+  } else {
+    w.dataset.ox = w.style.left; w.dataset.oy = w.style.top;
+    w.dataset.ow = w.style.width; w.dataset.oh = w.style.height;
+    w.style.left = '0'; w.style.top = '0';
+    w.style.width = '100vw'; w.style.height = 'calc(100vh - 48px)';
+    w.dataset.maximized = '1';
+  }
+}
+
+function updateTaskbar() {
+  const tb = document.getElementById('taskbar-items');
+  const titles = { shop:'🛒 Магазин', casino:'🎰 Казино', auction:'🔨 Аукцион', market:'📊 Рынок', inventory:'🎒 Инвентарь', settings:'⚙️ Настройки' };
+  tb.innerHTML = Object.entries(windows).map(([type, w]) =>
+    `<div class="taskbar-item${w.style.display==='none'?'':' active'}" onclick="focusWindow('${type}')">${titles[type]||type}</div>`
+  ).join('');
+}
+
+function focusWindow(type) {
+  const w = windows[type];
+  if (!w) return;
+  if (w.style.display === 'none') w.style.display = 'flex';
+  w.style.zIndex = ++zBase;
+  updateTaskbar();
+}
+
+// Dragging
+let dragState = null;
+function startDrag(e, type) {
+  if (e.target.classList.contains('win-btn')) return;
+  const w = windows[type];
+  w.style.zIndex = ++zBase;
+  dragState = { type, startX: e.clientX - w.offsetLeft, startY: e.clientY - w.offsetTop };
+  document.addEventListener('mousemove', onDrag);
+  document.addEventListener('mouseup', stopDrag);
+}
+function onDrag(e) {
+  if (!dragState) return;
+  const w = windows[dragState.type];
+  w.style.left = (e.clientX - dragState.startX) + 'px';
+  w.style.top = (e.clientY - dragState.startY) + 'px';
+}
+function stopDrag() {
+  dragState = null;
+  document.removeEventListener('mousemove', onDrag);
+  document.removeEventListener('mouseup', stopDrag);
+}
+function makeDraggable(type) {} // handled by inline event
+
+// Clock
+function updateClock() {
+  const now = new Date();
+  document.getElementById('taskbar-clock').textContent = now.toLocaleTimeString('ru-RU', {hour:'2-digit',minute:'2-digit'});
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ======================= CURRENCY =======================
+function formatMoney(val) {
+  const cur = CURRENCIES[state.currency];
+  const amount = Math.round(val * cur.rate);
+  return amount.toLocaleString('ru-RU') + ' ' + cur.symbol;
+}
+
+function updateBalance(amt) {
+  state.balance += amt;
+  document.getElementById('balance-val').textContent = Math.round(state.balance * CURRENCIES[state.currency].rate).toLocaleString('ru-RU');
+  document.getElementById('currency-sym').textContent = CURRENCIES[state.currency].symbol;
+  save();
+}
+
+function refreshBalanceDisplay() {
+  document.getElementById('balance-val').textContent = Math.round(state.balance * CURRENCIES[state.currency].rate).toLocaleString('ru-RU');
+  document.getElementById('currency-sym').textContent = CURRENCIES[state.currency].symbol;
+}
+
+// ======================= RENDER WINDOWS =======================
+function renderWindowContent(type) {
+  if (type === 'shop') return renderShop();
+  if (type === 'casino') return renderCasino();
+  if (type === 'auction') return renderAuction();
+  if (type === 'market') return renderMarket();
+  if (type === 'inventory') return renderInventory();
+  if (type === 'settings') return renderSettings();
+  return '';
+}
+
+// ---- SHOP ----
+let shopFilter = 'all';
+let shopTab = 'buy';
+let shopSellSelectedUid = null;
+
+function renderShop() {
+  return `
+    <div class="shop-tab-bar">
+      <div class="shop-tab${shopTab==='buy'?' active':''}" onclick="setShopTab('buy')">🛒 Купить</div>
+      <div class="shop-tab${shopTab==='sell'?' active':''}" onclick="setShopTab('sell')">💰 Продать в магазин</div>
+    </div>
+    ${shopTab === 'buy' ? renderShopBuy() : renderShopSell()}
+  `;
+}
+
+function renderShopBuy() {
+  const allItems = Object.values(ITEMS);
+  return `
+    <div class="shop-filters">
+      <button class="filter-btn${shopFilter==='all'?' active':''}" onclick="setShopFilter('all')">Все</button>
+      <button class="filter-btn${shopFilter==='blue'?' active':''}" onclick="setShopFilter('blue')"><span class="r-blue">● Обычные</span></button>
+      <button class="filter-btn${shopFilter==='purple'?' active':''}" onclick="setShopFilter('purple')"><span class="r-purple">● Редкие</span></button>
+      <button class="filter-btn${shopFilter==='pink'?' active':''}" onclick="setShopFilter('pink')"><span class="r-pink">● Засекреченные</span></button>
+      <button class="filter-btn${shopFilter==='red'?' active':''}" onclick="setShopFilter('red')"><span class="r-red">● Тайные</span></button>
+      <button class="filter-btn${shopFilter==='gold'?' active':''}" onclick="setShopFilter('gold')"><span class="r-gold">● Особые</span></button>
+    </div>
+    <div class="shop-grid" id="shop-grid">${renderShopGrid(allItems)}</div>
+  `;
+}
+
+function renderShopSell() {
+  return `
+    <div class="shop-sell-content">
+      <div style="font-size:13px;color:var(--text2);margin-bottom:12px;">&#x26A0;&#xFE0F; Наценка максимум <strong>5%</strong> от базовой цены. Продажа <strong>мгновенная</strong>.</div>
+      <div class="market-sell-grid">
+        ${state.inventory.length===0
+          ? '<div style="color:var(--text2);grid-column:1/-1;text-align:center;padding:30px;">Инвентарь пуст</div>'
+          : state.inventory.map(inv => {
+              const it = ITEMS[inv.itemId];
+              if (!it) return '';
+              return `<div class="market-inv-item${shopSellSelectedUid===inv.uid?' selected':''}" onclick="selectShopSellItem(${inv.uid},${it.price})">
+                <img src="${it.img}" alt="${it.name}">
+                <div class="mii-name">${it.name}</div>
+                <div class="mii-price">${formatMoney(it.price)}</div>
+              </div>`;
+            }).join('')}
+      </div>
+      <div class="market-price-row">
+        <label>Цена продажи:</label>
+        <input type="number" id="shop-sell-price" placeholder="Введите цену" oninput="checkShopSellMarkup()">
+      </div>
+      <div class="market-max-hint" id="shop-sell-hint">⚠️ Максимальная наценка 5%, иначе ошибка</div>
+      <button class="market-sell-btn" onclick="confirmShopSell()" style="background:linear-gradient(135deg,#1a5c3a,#0d4428);border-color:#28a86e;">✅ Продать сразу</button>
+    </div>
+  `;
+}
+
+function setShopTab(tab) {
+  shopTab = tab;
+  shopSellSelectedUid = null;
+  const wc = document.getElementById('wc-shop');
+  if (wc) wc.innerHTML = renderShop();
+}
+
+function selectShopSellItem(uid, basePrice) {
+  shopSellSelectedUid = uid;
+  const wc = document.getElementById('wc-shop');
+  if (wc) wc.innerHTML = renderShop();
+  const input = document.getElementById('shop-sell-price');
+  if (input) input.value = basePrice;
+}
+
+function checkShopSellMarkup() {
+  if (!shopSellSelectedUid) return;
+  const inv = state.inventory.find(i => i.uid === shopSellSelectedUid);
+  if (!inv) return;
+  const it = ITEMS[inv.itemId];
+  const price = parseFloat(document.getElementById('shop-sell-price').value);
+  const maxPrice = it.price * 1.05;
+  const hint = document.getElementById('shop-sell-hint');
+  if (!hint) return;
+  if (price > maxPrice) {
+    hint.style.color = '#e74c3c';
+    hint.textContent = `❌ Максимальная цена: ${formatMoney(maxPrice)} (наценка 5%)`;
+  } else {
+    hint.style.color = '#28a86e';
+    hint.textContent = `✅ Цена в норме — магазин купит сразу`;
+  }
+}
+
+function confirmShopSell() {
+  if (!shopSellSelectedUid) { showNotif('Выберите предмет', 'error'); return; }
+  const idx = state.inventory.findIndex(i => i.uid === shopSellSelectedUid);
+  if (idx === -1) { showNotif('Предмет не найден', 'error'); return; }
+  const inv = state.inventory[idx];
+  const it = ITEMS[inv.itemId];
+  const price = parseFloat(document.getElementById('shop-sell-price').value);
+  if (!price || price <= 0) { showNotif('Введите корректную цену', 'error'); return; }
+  const maxPrice = it.price * 1.05;
+  if (price > maxPrice) {
+    showNotif(`❌ Наценка превышает 5%! Максимум: ${formatMoney(maxPrice)}`, 'error');
+    return;
+  }
+  state.inventory.splice(idx, 1);
+  updateBalance(price);
+  save();
+  shopSellSelectedUid = null;
+  showNotif(`✅ ${it.name} продан в магазин за ${formatMoney(price)}!`, 'success');
+  refreshInventoryIfOpen();
+  const wc = document.getElementById('wc-shop');
+  if (wc) wc.innerHTML = renderShop();
+}
+
+function renderShopGrid(allItems) {
+  return allItems.filter(it => shopFilter==='all' || it.rarity===shopFilter).map(it => `
+    <div class="shop-card ${RARITY_BORDER[it.rarity]}">
+      <img src="${it.img}" alt="${it.name}" loading="lazy">
+      <div class="shop-card-body">
+        <div class="shop-card-name">${it.name}</div>
+        <div class="shop-card-rarity ${RARITY_CLASS[it.rarity]}">${RARITY_NAMES[it.rarity]}</div>
+        <div class="shop-card-price">
+          <span class="shop-price-val">${formatMoney(it.price)}</span>
+          <button class="buy-btn" onclick="buyItem('${it.id}')">Купить</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function setShopFilter(f) {
+  shopFilter = f;
+  const wc = document.getElementById('wc-shop');
+  if (wc) wc.innerHTML = renderShop();
+}
+
+function buyItem(id) {
+  const it = ITEMS[id];
+  if (state.balance < it.price) { showNotif('Недостаточно средств!', 'error'); return; }
+  updateBalance(-it.price);
+  const invItem = { uid: state.nextId++, itemId: id };
+  state.inventory.push(invItem);
+  save();
+  showNotif(`✅ Куплено: ${it.name} за ${formatMoney(it.price)}`, 'success');
+  refreshInventoryIfOpen();
+}
+
+// ---- CASINO ----
+let selectedCase = 1;
+let isSpinning = false;
+let wonItem = null;
+let boostedItemId = null;
+
+function renderCasino() {
+  return `
+    <div class="casino-content">
+      <div class="case-select-row" style="flex-wrap:wrap;">
+        ${Object.keys(CASES).map(Number).map(n => {
+          const c = CASES[n];
+          return `<div class="case-card${selectedCase===n?' selected':''}" onclick="selectCase(${n})">
+            <img src="${c.icon}" alt="${c.name}" onerror="this.src='data:image/svg+xml,<svg xmlns=&quot;http://www.w3.org/2000/svg&quot; width=&quot;90&quot; height=&quot;90&quot;><rect width=&quot;90&quot; height=&quot;90&quot; rx=&quot;10&quot; fill=&quot;%23222&quot;/><text x=&quot;45&quot; y=&quot;55&quot; font-size=&quot;40&quot; text-anchor=&quot;middle&quot;>📦</text></svg>'">
+            <div class="case-card-name">${c.name}</div>
+            <div class="case-card-price">${formatMoney(c.price)}</div>
+          </div>`;
+        }).join('')}
+      </div>
+      <div id="roulette-container">
+        <div class="roulette-fade-left"></div>
+        <div class="roulette-fade-right"></div>
+        <div class="roulette-pointer"></div>
+        <div class="roulette-track" id="roulette-track"></div>
+      </div>
+      <div class="open-btn-row">
+        <button class="open-case-btn" id="open-btn" onclick="openCase()">🔓 Открыть кейс — ${formatMoney(CASES[selectedCase].price)}</button>
+      </div>
+      <div style="padding:0 20px;">
+        <div style="font-size:13px;color:var(--text2);margin-bottom:10px;font-weight:600;">Содержимое кейса:</div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;">
+          ${CASES[selectedCase].items.map(id => {
+            const it = ITEMS[id];
+            const isBoosted = id === boostedItemId;
+            return `<div class="case-item-card ${isBoosted ? 'boosted' : ''}" style="--boost-glow:${RARITY_GLOW[it.rarity]};${isBoosted ? 'border-color:'+RARITY_GLOW[it.rarity]+';' : ''}" onclick="boostItem('${id}')">
+              ${isBoosted ? '<div class="boost-badge" onclick="event.stopPropagation();clearBoost()">✕</div>' : ''}
+              <img src="${it.img}" style="width:32px;height:32px;object-fit:contain;" />
+              <div>
+                <div style="font-size:12px;font-weight:600;">${it.name}</div>
+                <div class="${RARITY_CLASS[it.rarity]}" style="font-size:10px;font-weight:700;">${RARITY_NAMES[it.rarity]}</div>
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function selectCase(n) {
+  selectedCase = n;
+  const wc = document.getElementById('wc-casino');
+  if (wc) wc.innerHTML = renderCasino();
+}
+
+function boostItem(id) {
+  if (isSpinning) return;
+  boostedItemId = (boostedItemId === id) ? null : id;
+  const wc = document.getElementById('wc-casino');
+  if (wc) wc.innerHTML = renderCasino();
+}
+
+function clearBoost() {
+  boostedItemId = null;
+  const wc = document.getElementById('wc-casino');
+  if (wc) wc.innerHTML = renderCasino();
+}
+
+function openCase() {
+  if (isSpinning) return;
+  const c = CASES[selectedCase];
+  if (state.balance < c.price) { showNotif('Недостаточно средств!', 'error'); return; }
+  updateBalance(-c.price);
+  isSpinning = true;
+  document.getElementById('open-btn').disabled = true;
+
+  // Roll result (Easter egg: boosted item gets 80% forced drop)
+  let result;
+  if (boostedItemId && c.items.includes(boostedItemId) && Math.random() < 0.80) {
+    result = ITEMS[boostedItemId];
+  } else {
+    result = rollRarity(c.items);
+  }
+  boostedItemId = null;
+  wonItem = result;
+
+  // Build roulette
+  const track = document.getElementById('roulette-track');
+  const container = document.getElementById('roulette-container');
+  container.classList.add('visible');
+
+  const ITEM_W = 102; // 96 + 6 gap
+  const TOTAL = 60;
+  const WIN_POS = 47; // result at position 47 (ending in center)
+
+  // Visual-only rarity chances: heavily biased toward rare/top items for visual hype
+  // Actual result is already rolled above (rollRarity) — these are just decoys
+  const VISUAL_CHANCES = { blue: 0.15, purple: 0.28, pink: 0.30, red: 0.18, gold: 0.09 };
+  function rollVisualItem() {
+    // Only pick from items that have a matching rarity in this case
+    const available = {};
+    c.items.forEach(id => {
+      const it = ITEMS[id];
+      if (!available[it.rarity]) available[it.rarity] = [];
+      available[it.rarity].push(it);
+    });
+    const r2 = Math.random();
+    let cum = 0;
+    const order2 = ['gold','red','pink','purple','blue'];
+    for (const rar of order2) {
+      cum += (VISUAL_CHANCES[rar] || 0);
+      if (r2 <= cum && available[rar] && available[rar].length > 0) {
+        const pool2 = available[rar];
+        return pool2[Math.floor(Math.random() * pool2.length)];
+      }
+    }
+    const fb = available.blue || c.items.map(id => ITEMS[id]);
+    return fb[Math.floor(Math.random() * fb.length)];
+  }
+
+  const items = [];
+  for (let i = 0; i < TOTAL; i++) {
+    const isWin = i === WIN_POS;
+    const pick = isWin ? result : rollVisualItem();
+    items.push(pick);
+  }
+
+  track.innerHTML = items.map(it => `
+    <div class="roulette-item ${RARITY_BORDER[it.rarity]}">
+      <img src="${it.img}" alt="${it.name}" onerror="this.style.display='none'">
+    </div>
+  `).join('');
+  track.style.transition = 'none';
+  track.style.transform = 'translateX(0)';
+
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      const containerW = container.offsetWidth;
+      const centerOffset = containerW / 2 - ITEM_W / 2;
+      const targetX = -(WIN_POS * ITEM_W - centerOffset + Math.random() * 40 - 20);
+      track.style.transition = 'transform 6s cubic-bezier(0.12, 0.8, 0.3, 1)';
+      track.style.transform = `translateX(${targetX}px)`;
+    });
+  });
+
+  setTimeout(() => {
+    isSpinning = false;
+    showWinOverlay(result);
+  }, 6200);
+}
+
+function showWinOverlay(it) {
+  document.getElementById('win-img').src = it.img;
+  document.getElementById('win-name').textContent = it.name;
+  document.getElementById('win-rarity').className = `win-rarity ${RARITY_CLASS[it.rarity]}`;
+  document.getElementById('win-rarity').textContent = RARITY_NAMES[it.rarity];
+  document.getElementById('win-val').textContent = 'Стоимость: ' + formatMoney(it.price);
+  document.getElementById('win-overlay').classList.add('visible');
+  // Confetti for rare+
+  if (['pink','red','gold'].includes(it.rarity)) spawnConfetti(it.rarity);
+}
+
+function spawnConfetti(rarity) {
+  const colors = { pink:['#e91e8c','#ff69b4'], red:['#d9283a','#ff6b6b'], gold:['#f0c040','#ffd700','#fff44f'] };
+  const cols = colors[rarity] || ['#58a6ff'];
+  for (let i = 0; i < 60; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    const angle = Math.random() * Math.PI * 2;
+    const dist = 150 + Math.random() * 200;
+    el.style.cssText = `
+      background:${cols[Math.floor(Math.random()*cols.length)]};
+      --tx:${Math.cos(angle)*dist}px;
+      --ty:${Math.sin(angle)*dist}px;
+      animation-delay:${Math.random()*0.3}s;
+      animation-duration:${1+Math.random()}s;
+      border-radius:${Math.random()>0.5?'50%':'2px'};
+    `;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 2500);
+  }
+}
+
+function keepWonItem() {
+  if (!wonItem) return;
+  state.inventory.push({ uid: state.nextId++, itemId: wonItem.id });
+  save();
+  document.getElementById('win-overlay').classList.remove('visible');
+  document.getElementById('roulette-container').classList.remove('visible');
+  showNotif(`🎒 ${wonItem.name} добавлен в инвентарь`, 'success');
+  wonItem = null;
+  const wc = document.getElementById('wc-casino');
+  if (wc) wc.innerHTML = renderCasino();
+  refreshInventoryIfOpen();
+}
+
+function sellWonItem() {
+  if (!wonItem) return;
+  updateBalance(wonItem.price);
+  showNotif(`💰 Продан ${wonItem.name} за ${formatMoney(wonItem.price)}`, 'success');
+  document.getElementById('win-overlay').classList.remove('visible');
+  document.getElementById('roulette-container').classList.remove('visible');
+  wonItem = null;
+  const wc = document.getElementById('wc-casino');
+  if (wc) wc.innerHTML = renderCasino();
+}
+
+// ---- INVENTORY ----
+function renderInventory() {
+  if (state.inventory.length === 0) {
+    return `<div class="inv-grid"><div class="inv-empty">🎒 Инвентарь пуст<br><span style="font-size:13px;margin-top:8px;display:block;">Открывайте кейсы или покупайте предметы в магазине</span></div></div>`;
+  }
+  return `<div class="inv-grid">${state.inventory.map(inv => {
+    const it = ITEMS[inv.itemId];
+    if (!it) return '';
+    return `<div class="inv-item ${RARITY_BORDER[it.rarity]}" onclick="showInvItemMenu(${inv.uid})">
+      <img src="${it.img}" alt="${it.name}" loading="lazy">
+      <div class="inv-item-info">
+        <div class="inv-item-name">${it.name}</div>
+        <div class="inv-item-rarity ${RARITY_CLASS[it.rarity]}">${RARITY_NAMES[it.rarity]}</div>
+        <div class="inv-item-val">${formatMoney(it.price)}</div>
+      </div>
+    </div>`;
+  }).join('')}</div>`;
+}
+
+function refreshInventoryIfOpen() {
+  const wc = document.getElementById('wc-inventory');
+  if (wc) wc.innerHTML = renderInventory();
+}
+
+let invActionUid = null;
+function showInvItemMenu(uid) {
+  const inv = state.inventory.find(i => i.uid === uid);
+  if (!inv) return;
+  const it = ITEMS[inv.itemId];
+  invActionUid = uid;
+  // simple confirm popup replaced by custom choice
+  const choice = confirm(`${it.name}\n\nЧто сделать?\nОК = Продать за ${formatMoney(it.price)}\nОтмена = Оставить`);
+  if (choice) {
+    sellInvItem(uid);
+  }
+}
+
+function sellInvItem(uid) {
+  const idx = state.inventory.findIndex(i => i.uid === uid);
+  if (idx === -1) return;
+  const it = ITEMS[state.inventory[idx].itemId];
+  updateBalance(it.price);
+  state.inventory.splice(idx, 1);
+  save();
+  showNotif(`💰 Продан ${it.name} за ${formatMoney(it.price)}`, 'success');
+  refreshInventoryIfOpen();
+}
+
+// ---- AUCTION ----
+let auctionTab = 'market'; // 'market' | 'mine'
+let auctionDetailUid = null;
+let chatTimers = {};
+
+// AI buyer names
+const BUYER_NAMES = ['Степан_96','xXProBuyer','KazDealer','ТорговецПро','БизнесАли','GoldHunter','НочнойТрейдер'];
+const BUYER_MSGS = [
+  'Могу купить немного дешевле?',
+  'Отличный товар! Снизите цену на 5%?',
+  'Очень интересует, последняя цена?',
+  'Добрый день, торг уместен?',
+  'Беру! Можно скидку 10%?',
+  'Хм... ещё подумаю',
+  'Интересно, а есть ещё такие?',
+  'Готов взять прямо сейчас за базовую цену',
+];
+const PLAYER_RESPONSE_ACCELERATORS = [
+  () => Math.round(Math.random() * 30 + 10), // shave 10-40% of remaining time
+];
+
+// Simulated auction listings (not player's)
+const AUCTION_FAKE_LISTINGS = [
+  { uid: -1, itemId:'airpods',   price: 3800,   seller:'xXProSeller',  timeLeft: 7200000,   created: Date.now() },
+  { uid: -2, itemId:'gaming_pc', price: 115000, seller:'TechStoreRU',  timeLeft: 86400000,  created: Date.now() },
+  { uid: -3, itemId:'mustang',   price: 75000,  seller:'AutoDiler21',  timeLeft: 172800000, created: Date.now() },
+  { uid: -4, itemId:'ps5ctrl',   price: 5500,   seller:'GamingHub',    timeLeft: 3600000,   created: Date.now() },
+  { uid: -5, itemId:'watermelon',price: 90,     seller:'FruitMarket',  timeLeft: 1800000,   created: Date.now() },
+];
+
+// Static listings for the Market app
+const MARKET_STATIC_LISTINGS = [
+  { uid: -11, itemId:'keyboard',  price: 2200,  seller:'TechShop' },
+  { uid: -12, itemId:'ps5ctrl',   price: 7000,  seller:'GamingDealer' },
+  { uid: -13, itemId:'apple',     price: 140,   seller:'FruitMarket' },
+  { uid: -14, itemId:'chair',     price: 900,   seller:'HomeStore' },
+  { uid: -15, itemId:'car_camry', price: 82000, seller:'AutoSalon' },
+];
+
+function renderAuction() {
+  const mine = state.auction;
+  const market = [...AUCTION_FAKE_LISTINGS, ...mine];
+  const list = auctionTab === 'mine' ? mine : market;
+
+  const rows = list.map(lot => {
+    const it = ITEMS[lot.itemId];
+    if (!it) return '';
+    const isMine = lot.uid > 0;
+    const timeStr = formatTimeLeft(lot.timeLeft || 0);
+    const clickFn = isMine
+      ? 'openAuctionDetail(' + lot.uid + ')'
+      : "buyAuctionItem(" + lot.uid + ",'" + lot.itemId + "'," + lot.price + ')';
+    return '<div class="auction-item-row" onclick="' + clickFn + '">' +
+      '<img src="' + it.img + '" alt="' + it.name + '">' +
+      '<div class="auction-item-info">' +
+        '<div class="name">' + it.name + '</div>' +
+        '<div class="rarity ' + RARITY_CLASS[it.rarity] + '">' + RARITY_NAMES[it.rarity] + '</div>' +
+        '<div class="seller">\u041f\u0440\u043e\u0434\u0430\u0432\u0435\u0446: ' + (lot.seller || '\u0412\u044b') + '</div>' +
+      '</div>' +
+      '<div class="auction-price">' +
+        '<div class="price">' + formatMoney(lot.price) + '</div>' +
+        '<div class="time">\u23f1 ' + timeStr + '</div>' +
+        (isMine ? '<div style="font-size:11px;color:var(--accent);margin-top:2px;">\u041d\u0430\u0436\u043c\u0438\u0442\u0435 \u0434\u043b\u044f \u0434\u0435\u0442\u0430\u043b\u0435\u0439</div>' : '<div style="font-size:11px;color:#28a86e;margin-top:2px;">\u041a\u0443\u043f\u0438\u0442\u044c</div>') +
+      '</div>' +
+    '</div>';
+  }).join('');
+
+  return `
+    <div class="auction-content">
+      <div class="auction-tabs">
+        <div class="auction-tab${auctionTab==='market'?' active':''}" onclick="switchAuctionTab('market')">\u0420\u044b\u043d\u043e\u043a</div>
+        <div class="auction-tab${auctionTab==='mine'?' active':''}" onclick="switchAuctionTab('mine')">\u041c\u043e\u0438 \u043b\u043e\u0442\u044b (${mine.length})</div>
+      </div>
+      ${auctionTab==='mine' ? '<button class="list-btn" onclick="openListModal()">+ \u0412\u044b\u0441\u0442\u0430\u0432\u0438\u0442\u044c \u043f\u0440\u0435\u0434\u043c\u0435\u0442</button>' : ''}
+      <div class="auction-list">
+        ${list.length===0 ? '<div style="color:var(--text2);padding:20px;text-align:center;">\u041d\u0435\u0442 \u0430\u043a\u0442\u0438\u0432\u043d\u044b\u0445 \u043b\u043e\u0442\u043e\u0432</div>' : rows}
+      </div>
+    </div>
+  `;
+}
+
+function formatTimeLeft(ms) {
+  if (ms <= 0) return 'Скоро продастся';
+  const h = Math.floor(ms / 3600000);
+  const m = Math.floor((ms % 3600000) / 60000);
+  if (h > 0) return `${h}ч ${m}м`;
+  return `${m}м`;
+}
+
+function switchAuctionTab(tab) {
+  auctionTab = tab;
+  const wc = document.getElementById('wc-auction');
+  if (wc) wc.innerHTML = renderAuction();
+}
+
+function buyAuctionItem(uid, itemId, price) {
+  if (state.balance < price) { showNotif('Недостаточно средств!', 'error'); return; }
+  if (!confirm(`Купить ${ITEMS[itemId].name} за ${formatMoney(price)}?`)) return;
+  updateBalance(-price);
+  state.inventory.push({ uid: state.nextId++, itemId });
+  save();
+  showNotif(`✅ Куплено: ${ITEMS[itemId].name}`, 'success');
+  refreshInventoryIfOpen();
+}
+
+// ======================= MARKET =======================
+let marketTab = 'buy';
+let marketSelectedUid = null;
+let marketTimers = {};
+
+function renderMarket() {
+  return `
+    <div class="market-content">
+      <div class="market-tabs">
+        <div class="market-tab${marketTab==='buy'?' active':''}" onclick="switchMarketTab('buy')">🛒 Купить</div>
+        <div class="market-tab${marketTab==='sell'?' active':''}" onclick="switchMarketTab('sell')">💰 Продать (мои лоты: ${state.market.length})</div>
+      </div>
+      ${marketTab === 'buy' ? renderMarketBuy() : renderMarketSell()}
+    </div>
+  `;
+}
+
+function renderMarketBuy() {
+  const allListings = [
+    ...MARKET_STATIC_LISTINGS,
+    ...state.market.map(m => ({...m, isMine: true}))
+  ];
+  if (allListings.length === 0) return '<div style="color:var(--text2);padding:40px;text-align:center;">Рынок пуст</div>';
+  return `<div style="display:flex;flex-direction:column;gap:12px;">
+    ${allListings.map(lot => {
+      const it = ITEMS[lot.itemId];
+      if (!it) return '';
+      return `<div class="market-listing-row">
+        <img src="${it.img}" alt="${it.name}">
+        <div class="market-listing-info">
+          <div class="name">${it.name}</div>
+          <div class="rarity ${RARITY_CLASS[it.rarity]}">${RARITY_NAMES[it.rarity]}</div>
+          <div style="font-size:12px;color:var(--text2);">Продавец: ${lot.seller}</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:16px;font-weight:700;color:#f0c040;">${formatMoney(lot.price)}</div>
+          ${lot.isMine
+            ? '<div style="font-size:11px;color:var(--accent);margin-top:4px;">⏱ Ваш лот</div>'
+            : `<button class="buy-btn" onclick="buyMarketStaticItem('${lot.itemId}',${lot.price})" style="margin-top:6px;">Купить</button>`}
+        </div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+function renderMarketSell() {
+  const myListings = state.market;
+  return `
+    <div>
+      <div style="font-size:13px;color:var(--text2);margin-bottom:12px;">Выберите предмет — наценка максимум <strong>10%</strong>. Покупатель найдётся через <strong>30 сек</strong>.</div>
+      <div class="market-sell-grid">
+        ${state.inventory.length===0
+          ? '<div style="color:var(--text2);grid-column:1/-1;text-align:center;padding:20px;">Инвентарь пуст</div>'
+          : state.inventory.map(inv => {
+              const it = ITEMS[inv.itemId];
+              if (!it) return '';
+              return `<div class="market-inv-item${marketSelectedUid===inv.uid?' selected':''}" onclick="selectMarketItem(${inv.uid},${it.price})">
+                <img src="${it.img}" alt="${it.name}">
+                <div class="mii-name">${it.name}</div>
+                <div class="mii-price">${formatMoney(it.price)}</div>
+              </div>`;
+            }).join('')}
+      </div>
+      <div class="market-price-row">
+        <label>Цена:</label>
+        <input type="number" id="market-price-input" placeholder="Введите цену" oninput="checkMarketMarkup()">
+      </div>
+      <div class="market-max-hint" id="market-markup-hint">⚠️ Максимальная наценка: 10%</div>
+      <button class="market-sell-btn" onclick="listOnMarket()">📊 Выставить на рынок</button>
+    </div>
+    ${myListings.length > 0 ? `
+      <div style="margin-top:24px;border-top:1px solid var(--border);padding-top:16px;">
+        <div style="font-size:13px;font-weight:600;color:var(--accent);margin-bottom:10px;">Мои активные лоты:</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          ${myListings.map(lot => {
+            const it = ITEMS[lot.itemId];
+            if (!it) return '';
+            const elapsed = (Date.now() - lot.created) / 1000;
+            const remaining = Math.max(0, 30 - elapsed);
+            return `<div class="market-listing-row">
+              <img src="${it.img}" alt="${it.name}">
+              <div class="market-listing-info">
+                <div class="name">${it.name}</div>
+                <div class="rarity ${RARITY_CLASS[it.rarity]}">${RARITY_NAMES[it.rarity]}</div>
+                <div style="font-size:12px;color:#f0c040;">⏱ Продастся через ~${Math.round(remaining)}с</div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-size:16px;font-weight:700;color:#f0c040;">${formatMoney(lot.price)}</div>
+                <button class="win-action-btn sell" onclick="cancelMarketLot(${lot.uid})" style="font-size:11px;padding:3px 8px;margin-top:4px;">Снять</button>
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+    ` : ''}
+  `;
+}
+
+function switchMarketTab(tab) {
+  marketTab = tab;
+  marketSelectedUid = null;
+  const wc = document.getElementById('wc-market');
+  if (wc) wc.innerHTML = renderMarket();
+}
+
+function selectMarketItem(uid, basePrice) {
+  marketSelectedUid = uid;
+  const wc = document.getElementById('wc-market');
+  if (wc) wc.innerHTML = renderMarket();
+  const input = document.getElementById('market-price-input');
+  if (input) input.value = basePrice;
+}
+
+function checkMarketMarkup() {
+  if (!marketSelectedUid) return;
+  const inv = state.inventory.find(i => i.uid === marketSelectedUid);
+  if (!inv) return;
+  const it = ITEMS[inv.itemId];
+  const price = parseFloat(document.getElementById('market-price-input').value);
+  const maxPrice = it.price * 1.10;
+  const hint = document.getElementById('market-markup-hint');
+  if (!hint) return;
+  if (price > maxPrice) {
+    hint.style.color = '#e74c3c';
+    hint.textContent = `❌ Превышена наценка 10%! Максимум: ${formatMoney(maxPrice)}`;
+  } else {
+    hint.style.color = '#28a86e';
+    hint.textContent = `✅ Наценка в норме — покупатель найдётся через 30 сек`;
+  }
+}
+
+function listOnMarket() {
+  if (!marketSelectedUid) { showNotif('Выберите предмет', 'error'); return; }
+  const idx = state.inventory.findIndex(i => i.uid === marketSelectedUid);
+  if (idx === -1) { showNotif('Предмет не найден', 'error'); return; }
+  const inv = state.inventory[idx];
+  const it = ITEMS[inv.itemId];
+  const price = parseFloat(document.getElementById('market-price-input').value);
+  if (!price || price <= 0) { showNotif('Введите корректную цену', 'error'); return; }
+  const maxPrice = it.price * 1.10;
+  if (price > maxPrice) {
+    showNotif(`❌ Наценка превышает 10%! Максимум: ${formatMoney(maxPrice)}`, 'error');
+    return;
+  }
+  const lot = {
+    uid: state.nextId++,
+    itemId: inv.itemId,
+    basePrice: it.price,
+    price,
+    seller: 'Вы',
+    created: Date.now(),
+  };
+  state.inventory.splice(idx, 1);
+  state.market.push(lot);
+  save();
+  marketSelectedUid = null;
+  showNotif(`📊 ${it.name} выставлен на рынок за ${formatMoney(price)}`, 'success');
+  refreshInventoryIfOpen();
+  const wc = document.getElementById('wc-market');
+  if (wc) wc.innerHTML = renderMarket();
+  scheduleMarketSale(lot.uid);
+}
+
+function scheduleMarketSale(uid) {
+  clearTimeout(marketTimers[uid]);
+  const lot = state.market.find(m => m.uid === uid);
+  if (!lot) return;
+  const elapsed = Date.now() - lot.created;
+  const remaining = Math.max(100, 30000 - elapsed);
+  marketTimers[uid] = setTimeout(() => completeMarketSale(uid), remaining);
+}
+
+function completeMarketSale(uid) {
+  const idx = state.market.findIndex(m => m.uid === uid);
+  if (idx === -1) return;
+  const lot = state.market[idx];
+  const it = ITEMS[lot.itemId];
+  updateBalance(lot.price);
+  state.market.splice(idx, 1);
+  save();
+  showNotif(`🎉 На рынке купили ${it.name} за ${formatMoney(lot.price)}!`, 'success');
+  const wc = document.getElementById('wc-market');
+  if (wc) wc.innerHTML = renderMarket();
+}
+
+function cancelMarketLot(uid) {
+  const idx = state.market.findIndex(m => m.uid === uid);
+  if (idx === -1) return;
+  const lot = state.market[idx];
+  clearTimeout(marketTimers[uid]);
+  state.inventory.push({ uid: state.nextId++, itemId: lot.itemId });
+  state.market.splice(idx, 1);
+  save();
+  showNotif('Предмет возвращён в инвентарь', 'success');
+  refreshInventoryIfOpen();
+  const wc = document.getElementById('wc-market');
+  if (wc) wc.innerHTML = renderMarket();
+}
+
+function buyMarketStaticItem(itemId, price) {
+  if (state.balance < price) { showNotif('Недостаточно средств!', 'error'); return; }
+  if (!confirm(`Купить ${ITEMS[itemId].name} за ${formatMoney(price)}?`)) return;
+  updateBalance(-price);
+  state.inventory.push({ uid: state.nextId++, itemId });
+  save();
+  showNotif(`✅ Куплено: ${ITEMS[itemId].name}`, 'success');
+  refreshInventoryIfOpen();
+}
+
+// List Item
+let listSelectedUid = null;
+function openListModal() {
+  listSelectedUid = null;
+  const lg = document.getElementById('list-grid');
+  if (state.inventory.length === 0) { showNotif('Нет предметов в инвентаре', 'error'); return; }
+  lg.innerHTML = state.inventory.map(inv => {
+    const it = ITEMS[inv.itemId];
+    if (!it) return '';
+    return `<div class="list-inv-item" id="lii-${inv.uid}" onclick="selectListItem(${inv.uid},${it.price})">
+      <img src="${it.img}" alt="${it.name}">
+      <div class="lii-name">${it.name}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('list-price-input').value = '';
+  document.getElementById('list-modal').classList.add('visible');
+}
+
+function selectListItem(uid, price) {
+  if (listSelectedUid !== null) {
+    const prev = document.getElementById('lii-' + listSelectedUid);
+    if (prev) prev.classList.remove('selected');
+  }
+  listSelectedUid = uid;
+  const el = document.getElementById('lii-' + uid);
+  if (el) el.classList.add('selected');
+  document.getElementById('list-price-input').value = price;
+}
+
+function closeListModal() {
+  document.getElementById('list-modal').classList.remove('visible');
+  listSelectedUid = null;
+}
+
+function confirmListItem() {
+  if (!listSelectedUid) { showNotif('Выберите предмет', 'error'); return; }
+  const price = parseFloat(document.getElementById('list-price-input').value);
+  if (!price || price <= 0) { showNotif('Введите корректную цену', 'error'); return; }
+
+  const idx = state.inventory.findIndex(i => i.uid === listSelectedUid);
+  if (idx === -1) return;
+  const inv = state.inventory[idx];
+  const it = ITEMS[inv.itemId];
+
+  const buyerName = BUYER_NAMES[Math.floor(Math.random() * BUYER_NAMES.length)];
+  const lot = {
+    uid: state.nextId++,
+    itemId: inv.itemId,
+    price,
+    seller: 'Вы',
+    timeLeft: 86400000,
+    created: Date.now(),
+    chat: [],
+    chatBoost: 0,
+    easterEggPhase: 'question',
+    easterEggBuyer: buyerName,
+  };
+  state.auction.push(lot);
+  state.inventory.splice(idx, 1);
+  save();
+  closeListModal();
+  showNotif(`🔨 ${it.name} выставлен на аукцион`, 'success');
+  const wc = document.getElementById('wc-auction');
+  if (wc) wc.innerHTML = renderAuction();
+  refreshInventoryIfOpen();
+
+  // Easter egg: buyer immediately asks
+  const lotUid = lot.uid;
+  setTimeout(() => {
+    const l = state.auction.find(x => x.uid === lotUid);
+    if (!l) return;
+    l.chat.push({ from: buyerName, text: 'можно ли куплю у вас этот предмет ?', ts: Date.now() });
+    save();
+    openAuctionDetail(lotUid);
+    if (auctionDetailUid === lotUid) refreshChatArea(lotUid);
+  }, 800);
+}
+
+function scheduleAuctionSale(uid) {
+  const lot = state.auction.find(l => l.uid === uid);
+  if (!lot) return;
+  clearTimeout(chatTimers[uid]);
+
+  // Schedule buyer messages
+  const msgCount = 2 + Math.floor(Math.random() * 3);
+  for (let i = 0; i < msgCount; i++) {
+    const delay = (lot.timeLeft * 0.1) + Math.random() * lot.timeLeft * 0.4;
+    setTimeout(() => {
+      const l = state.auction.find(x => x.uid === uid);
+      if (!l) return;
+      const msg = { from: BUYER_NAMES[Math.floor(Math.random()*BUYER_NAMES.length)], text: BUYER_MSGS[Math.floor(Math.random()*BUYER_MSGS.length)], ts: Date.now() };
+      l.chat.push(msg);
+      save();
+      if (auctionDetailUid === uid) refreshChatArea(uid);
+    }, delay);
+  }
+
+  // Schedule sale (clamp to minimum 100ms so setTimeout doesn't go negative)
+  chatTimers[uid] = setTimeout(() => {
+    completeSale(uid);
+  }, Math.max(100, lot.timeLeft - (lot.chatBoost || 0)));
+}
+
+function completeSale(uid) {
+  const idx = state.auction.findIndex(l => l.uid === uid);
+  if (idx === -1) return;
+  const lot = state.auction[idx];
+  const it = ITEMS[lot.itemId];
+  updateBalance(lot.price);
+  state.auction.splice(idx, 1);
+  save();
+  showNotif(`🎉 Продан ${it.name} за ${formatMoney(lot.price)}!`, 'success');
+  const wc = document.getElementById('wc-auction');
+  if (wc) wc.innerHTML = renderAuction();
+  if (auctionDetailUid === uid) closeAuctionDetail();
+}
+
+function openAuctionDetail(uid) {
+  const lot = state.auction.find(l => l.uid === uid);
+  if (!lot) return;
+  auctionDetailUid = uid;
+  const it = ITEMS[lot.itemId];
+  document.getElementById('ad-img').src = it.img;
+  document.getElementById('ad-name').textContent = it.name;
+  document.getElementById('ad-rarity').className = RARITY_CLASS[it.rarity];
+  document.getElementById('ad-rarity').textContent = RARITY_NAMES[it.rarity];
+  document.getElementById('ad-status').textContent = 'Ваш лот • активен';
+  document.getElementById('ad-price-edit').style.display = 'flex';
+  document.getElementById('ad-price-input').value = lot.price;
+  document.getElementById('ad-remove-btn').style.display = 'block';
+  document.getElementById('ad-time').textContent = '⏱ Осталось: ' + formatTimeLeft(lot.timeLeft);
+  document.getElementById('auction-detail').classList.add('visible');
+  refreshChatArea(uid);
+}
+
+function refreshChatArea(uid) {
+  const lot = state.auction.find(l => l.uid === uid);
+  if (!lot) return;
+  const area = document.getElementById('chat-area');
+  if (!area) return;
+  area.innerHTML = (lot.chat||[]).map(m => `
+    <div class="chat-msg${m.isPlayer?' player':''}">
+      <div class="chat-avatar">${m.isPlayer?'😊':'👤'}</div>
+      <div class="chat-bubble">
+        <div class="chat-author">${m.from}</div>
+        <div>${m.text}</div>
+      </div>
+    </div>
+  `).join('');
+  area.scrollTop = area.scrollHeight;
+}
+
+function sendChatMsg() {
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if (!text) return;
+  const uid = auctionDetailUid;
+  const lot = state.auction.find(l => l.uid === uid);
+  if (!lot) return;
+
+  // ===== EASTER EGG =====
+  if (lot.easterEggPhase === 'question') {
+    lot.chat.push({ from: 'Вы', text, isPlayer: true, ts: Date.now() });
+    input.value = '';
+    save();
+    refreshChatArea(uid);
+    const lower = text.toLowerCase().trim();
+    if (lower === 'да') {
+      setTimeout(() => {
+        const l = state.auction.find(x => x.uid === uid);
+        if (!l) return;
+        l.chat.push({ from: l.easterEggBuyer, text: 'Отлично! Покупаю прямо сейчас! 🎉', ts: Date.now() });
+        l.easterEggPhase = 'done';
+        save();
+        if (auctionDetailUid === uid) refreshChatArea(uid);
+        setTimeout(() => { closeAuctionDetail(); completeSale(uid); }, 1200);
+      }, 700);
+    } else if (lower === 'нет') {
+      setTimeout(() => {
+        const l = state.auction.find(x => x.uid === uid);
+        if (!l) return;
+        l.chat.push({ from: l.easterEggBuyer, text: 'тогда досвидания, нищеброд 😂', ts: Date.now() });
+        l.easterEggPhase = 'rejected';
+        save();
+        if (auctionDetailUid === uid) refreshChatArea(uid);
+        setTimeout(() => {
+          const l2 = state.auction.find(x => x.uid === uid);
+          if (!l2) return;
+          state.inventory.push({ uid: state.nextId++, itemId: l2.itemId });
+          const ai = state.auction.findIndex(x => x.uid === uid);
+          if (ai !== -1) state.auction.splice(ai, 1);
+          save();
+          showNotif('Покупатель отказался — предмет возвращён в инвентарь', 'success');
+          if (auctionDetailUid === uid) closeAuctionDetail();
+          refreshInventoryIfOpen();
+          const wc = document.getElementById('wc-auction');
+          if (wc) wc.innerHTML = renderAuction();
+        }, 1500);
+      }, 700);
+    } else {
+      setTimeout(() => {
+        const l = state.auction.find(x => x.uid === uid);
+        if (!l || l.easterEggPhase !== 'question') return;
+        l.chat.push({ from: l.easterEggBuyer, text: 'хватит писать на выдуманом языке, пиши нормально', ts: Date.now() });
+        save();
+        if (auctionDetailUid === uid) refreshChatArea(uid);
+        setTimeout(() => {
+          const l2 = state.auction.find(x => x.uid === uid);
+          if (!l2 || l2.easterEggPhase !== 'question') return;
+          l2.chat.push({ from: l2.easterEggBuyer, text: 'можно ли куплю у вас этот предмет ?', ts: Date.now() });
+          save();
+          if (auctionDetailUid === uid) refreshChatArea(uid);
+        }, 1200);
+      }, 700);
+    }
+    return;
+  }
+
+  // Normal chat
+  const msg = { from: 'Вы', text, isPlayer: true, ts: Date.now() };
+  lot.chat.push(msg);
+  lot.chatBoost = Math.min(lot.timeLeft * 0.9, (lot.chatBoost || 0) + lot.timeLeft * 0.15);
+  save();
+  input.value = '';
+  refreshChatArea(uid);
+  setTimeout(() => {
+    const l = state.auction.find(x => x.uid === uid);
+    if (!l) return;
+    const replies = ['Хорошо, договорились!', 'Звучит справедливо, беру!', 'Ок, покупаю!', 'Согласен на ваши условия.', 'Отлично, оформляю покупку!'];
+    l.chat.push({ from: BUYER_NAMES[Math.floor(Math.random()*BUYER_NAMES.length)], text: replies[Math.floor(Math.random()*replies.length)], ts: Date.now() });
+    save();
+    if (auctionDetailUid === uid) refreshChatArea(uid);
+  }, 1500 + Math.random()*2000);
+}
+
+function updateAuctionPrice() {
+  const lot = state.auction.find(l => l.uid === auctionDetailUid);
+  if (!lot) return;
+  const newPrice = parseFloat(document.getElementById('ad-price-input').value);
+  if (!newPrice || newPrice <= 0) { showNotif('Некорректная цена', 'error'); return; }
+  const it = ITEMS[lot.itemId];
+  const multiplier = newPrice / it.price;
+  lot.price = newPrice;
+  lot.timeLeft = Math.round(3600000 * Math.max(0.3, Math.min(multiplier, 10)));
+  lot.chatBoost = 0;
+  save();
+  showNotif(`Цена обновлена: ${formatMoney(newPrice)}`, 'success');
+  document.getElementById('ad-time').textContent = '⏱ Осталось: ' + formatTimeLeft(lot.timeLeft);
+  scheduleAuctionSale(auctionDetailUid);
+  const wc = document.getElementById('wc-auction');
+  if (wc) wc.innerHTML = renderAuction();
+}
+
+function removeFromAuction() {
+  const idx = state.auction.findIndex(l => l.uid === auctionDetailUid);
+  if (idx === -1) return;
+  const lot = state.auction[idx];
+  state.inventory.push({ uid: state.nextId++, itemId: lot.itemId });
+  state.auction.splice(idx, 1);
+  save();
+  clearTimeout(chatTimers[auctionDetailUid]);
+  showNotif('Предмет возвращён в инвентарь', 'success');
+  closeAuctionDetail();
+  const wc = document.getElementById('wc-auction');
+  if (wc) wc.innerHTML = renderAuction();
+  refreshInventoryIfOpen();
+}
+
+function closeAuctionDetail() {
+  document.getElementById('auction-detail').classList.remove('visible');
+  auctionDetailUid = null;
+}
+
+// ---- SETTINGS ----
+function renderSettings() {
+  return `
+    <div class="settings-content">
+      <div class="settings-section">
+        <h3>Валюта</h3>
+        <div class="currency-options">
+          ${Object.keys(CURRENCIES).map(cur => `
+            <button class="currency-btn${state.currency===cur?' active':''}" onclick="setCurrency('${cur}')">${cur} — ${CURRENCIES[cur].symbol}</button>
+          `).join('')}
+        </div>
+      </div>
+      <div class="settings-section">
+        <h3>Баланс</h3>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="win-action-btn" onclick="addBalance(1000)" style="padding:8px 18px;">+ ${formatMoney(1000)}</button>
+          <button class="win-action-btn" onclick="addBalance(10000)" style="padding:8px 18px;">+ ${formatMoney(10000)}</button>
+          <button class="win-action-btn" onclick="addBalance(100000)" style="padding:8px 18px;">+ ${formatMoney(100000)}</button>
+        </div>
+      </div>
+      <div class="settings-section">
+        <h3>Данные</h3>
+        <button class="win-action-btn sell" onclick="resetGame()" style="padding:8px 18px;">Сбросить прогресс</button>
+      </div>
+    </div>
+  `;
+}
+
+function setCurrency(cur) {
+  state.currency = cur;
+  save();
+  refreshBalanceDisplay();
+  const wc = document.getElementById('wc-settings');
+  if (wc) wc.innerHTML = renderSettings();
+  // refresh shop prices if open
+  const ws = document.getElementById('wc-shop');
+  if (ws) ws.innerHTML = renderShop();
+  const wc2 = document.getElementById('wc-casino');
+  if (wc2) wc2.innerHTML = renderCasino();
+  showNotif(`Валюта изменена на ${cur}`, 'success');
+}
+
+function addBalance(amt) {
+  updateBalance(amt);
+  showNotif(`💰 Баланс пополнен на ${formatMoney(amt)}`, 'success');
+  const wc = document.getElementById('wc-settings');
+  if (wc) wc.innerHTML = renderSettings();
+}
+
+function resetGame() {
+  if (!confirm('Сбросить весь прогресс? Это действие необратимо!')) return;
+  state = { balance: 10000, currency: '₽', inventory: [], auction: [], market: [], nextId: 1 };
+  localStorage.removeItem('kazGame');
+  save();
+  refreshBalanceDisplay();
+  refreshInventoryIfOpen();
+  const ws = document.getElementById('wc-settings');
+  if (ws) ws.innerHTML = renderSettings();
+  showNotif('Прогресс сброшен', 'success');
+}
+
+// ======================= NOTIFICATIONS =======================
+function showNotif(msg, type='') {
+  const nc = document.getElementById('notif-container');
+  const el = document.createElement('div');
+  el.className = `notif${type?' '+type:''}`;
+  el.textContent = msg;
+  nc.appendChild(el);
+  setTimeout(() => {
+    el.classList.add('hide');
+    setTimeout(() => el.remove(), 300);
+  }, 3000);
+}
+
+// ======================= START MENU =======================
+function toggleStartMenu() {
+  // Toggle a quick menu
+  const existing = document.getElementById('start-menu');
+  if (existing) { existing.remove(); return; }
+  const menu = document.createElement('div');
+  menu.id = 'start-menu';
+  menu.style.cssText = `
+    position:fixed;bottom:56px;left:10px;background:rgba(20,30,45,0.97);
+    border:1px solid var(--border);border-radius:12px;padding:10px;
+    z-index:99999;backdrop-filter:blur(16px);box-shadow:var(--shadow);
+    animation:winOpen 0.2s cubic-bezier(0.34,1.56,0.64,1);
+    min-width:180px;
+  `;
+  const items = [
+    ['🛒','Магазин','shop'],['🎰','Казино','casino'],['🔨','Аукцион','auction'],
+    ['📊','Рынок','market'],['🎒','Инвентарь','inventory'],['⚙️','Настройки','settings']
+  ];
+  menu.innerHTML = items.map(([icon,label,type]) => `
+    <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:8px;cursor:pointer;
+      transition:background 0.2s;font-size:14px;"
+      onmouseover="this.style.background='rgba(88,166,255,0.15)'"
+      onmouseout="this.style.background=''"
+      onclick="openWindow('${type}');document.getElementById('start-menu')?.remove()">
+      <span style="font-size:20px;">${icon}</span><span>${label}</span>
+    </div>
+  `).join('');
+  document.body.appendChild(menu);
+  const close = (e) => {
+    if (!menu.contains(e.target)) { menu.remove(); document.removeEventListener('click', close); }
+  };
+  setTimeout(() => document.addEventListener('click', close), 10);
+}
+
+// ======================= INIT =======================
+refreshBalanceDisplay();
+
+// Restore ongoing auction timers
+state.auction.forEach(lot => scheduleAuctionSale(lot.uid));
+
+// Restore ongoing market timers
+state.market.forEach(lot => scheduleMarketSale(lot.uid));
+
+// Keyboard shortcut for chat
+document.getElementById('chat-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') sendChatMsg();
+});
+</script>
+</body>
+</html>
